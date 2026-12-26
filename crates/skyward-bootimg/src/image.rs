@@ -26,6 +26,9 @@ fn pad(out: &mut Vec<u8>, page: usize) {
     out.resize(out.len().div_ceil(page) * page, 0);
 }
 
+/// The page size of a v3/v4 boot image: fixed by the specification.
+const V3_PAGE: usize = 4096;
+
 impl BootImage {
     pub fn read(path: &Path) -> Result<Self> {
         let bytes = fs::read(path).with_context(|| format!("read {}", path.display()))?;
@@ -71,11 +74,11 @@ impl BootImage {
                 header.ramdisk_size = u32::try_from(self.ramdisk.len()).context("ramdisk size")?;
                 header.v4_signature_size = header.v4_signature_size.map(|_| 0);
                 Header::V3(header).write(&mut out).context("write header")?;
-                pad(&mut out, HeaderV3::PAGE_SIZE);
+                pad(&mut out, V3_PAGE);
                 out.extend_from_slice(&self.kernel);
-                pad(&mut out, HeaderV3::PAGE_SIZE);
+                pad(&mut out, V3_PAGE);
                 out.extend_from_slice(&self.ramdisk);
-                pad(&mut out, HeaderV3::PAGE_SIZE);
+                pad(&mut out, V3_PAGE);
             }
             Header::V0(header) => {
                 let mut header = header.clone();

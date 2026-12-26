@@ -30,6 +30,11 @@ jobs:
       - name: Build the packer
         run: cargo build --release -p skyward-pack
 
+      - name: Show the pieces
+        run: |
+          ls -l target/aarch64-linux-android/release/skyward target/system-init/aarch64-linux-android/release/system-init
+          ls -l resources/fonts/
+
       - name: Take the stock boot image (CPDAY5 boot_a, header v2)
         env:
           STOCK_URL: https://github.com/wobenchunzhen/twrp_cpday5/releases/download/cpday5-stock-boot/boot_a_stock.img
@@ -54,6 +59,7 @@ jobs:
 
       - name: List what came out
         run: |
+          ls -l target/aarch64-linux-android/release/skyward target/system-init/aarch64-linux-android/release/system-init
           ls -l out/
           target/release/skyward-pack list out/skyward-cpday5.img | head -30 || true
 

@@ -33,7 +33,7 @@ jobs:
       - name: Show the pieces
         run: |
           ls -l target/aarch64-linux-android/release/skyward target/system-init/aarch64-linux-android/release/system-init
-          ls -l resources/fonts/
+          ls -l resources/fonts/ devices/cpday5-font.ttf
 
       - name: Take the stock boot image (CPDAY5 boot_a, header v2)
         env:
@@ -52,7 +52,7 @@ jobs:
             --binary target/aarch64-linux-android/release/skyward \
             --system-init target/system-init/aarch64-linux-android/release/system-init \
             --config devices/cpday5.toml \
-            --font resources/fonts/MiSansVF.ttf \
+            --font devices/cpday5-font.ttf \
             --mono resources/fonts/KirkMono-Regular.ttf \
             --mono-license resources/fonts/KirkMono-OFL.txt \
             --out out/skyward-cpday5.img

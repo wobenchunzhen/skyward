@@ -168,7 +168,9 @@ fn main() -> Result<()> {
             let mut props = without(stock_props, &BUILD_VERSION);
             props.extend_from_slice(b"\nro.secure=0\nro.adb.secure=0\nro.debuggable=1\nro.ota.allow_downgrade=true\n");
             rd.replace(paths::PROP_DEFAULT, props)?;
-            img.ramdisk = rd.encode()?;
+            // A v0-v2 image (Coolpad X60) carries its ramdisk gzip-compressed;
+            // v3/v4 images carry it in LZ4's legacy framing.
+            img.ramdisk = if img.is_old_header() { rd.encode_gzip()? } else { rd.encode()? };
             let bytes = img.to_bytes()?;
             // The bootloader holds the rollback index of each partition
             // against the one stored on the phone: the stock recovery set
@@ -290,11 +292,10 @@ fn list(image: &Path) -> Result<()> {
     let img = BootImage::read(image)?;
     let h = &img.header;
     println!(
-        "header v{}  kernel {} bytes  ramdisk {} bytes  {:?}",
+        "header v{}  kernel {} bytes  ramdisk {} bytes",
         h.header_version(),
         img.kernel.len(),
-        img.ramdisk.len(),
-        h.osversionpatch
+        img.ramdisk.len()
     );
     if img.ramdisk.is_empty() {
         return Ok(());

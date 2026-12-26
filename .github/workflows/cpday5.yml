@@ -1,0 +1,65 @@
+name: Build skyward for CPDAY5
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  cpday5:
+    name: skyward-cpday5.img
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+
+      - name: Build the recovery service for the phone
+        run: cargo ndk -t arm64-v8a --platform 30 build --release -p skyward
+
+      - name: Build the second system's first program, static
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo ndk -t arm64-v8a --platform 30 build --release -p skyward-system-init --target-dir target/system-init
+
+      - name: Build the packer
+        run: cargo build --release -p skyward-pack
+
+      - name: Take the stock boot image (CPDAY5 boot_a, header v2)
+        env:
+          STOCK_URL: https://github.com/wobenchunzhen/twrp_cpday5/releases/download/cpday5-stock-boot/boot_a_stock.img
+          STOCK_SHA: 55f308b575b52c38983792e66bcc6061ee77c2ddfa7d9f2010632870d361ddff
+        run: |
+          mkdir -p stock
+          curl -fsSL --retry 3 -o stock/boot_a.img "$STOCK_URL"
+          echo "$STOCK_SHA  stock/boot_a.img" | sha256sum --check
+
+      - name: Pack Skyward on the stock boot image
+        run: |
+          mkdir -p out
+          target/release/skyward-pack recovery \
+            --stock stock/boot_a.img \
+            --binary target/aarch64-linux-android/release/skyward \
+            --system-init target/system-init/aarch64-linux-android/release/system-init \
+            --config devices/cpday5.toml \
+            --font resources/fonts/MiSansVF.ttf \
+            --mono resources/fonts/KirkMono-Regular.ttf \
+            --mono-license resources/fonts/KirkMono-OFL.txt \
+            --out out/skyward-cpday5.img
+
+      - name: List what came out
+        run: |
+          ls -l out/
+          target/release/skyward-pack list out/skyward-cpday5.img | head -30 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skyward-cpday5
+          path: out/skyward-cpday5.img
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,31 @@
+# Coolpad X60 (CPDAY5) — 酷派 X60
+# MT6768 / MT6769 (k69v1_64), Android 11, A/B + Virtual A/B, recovery-as-boot:
+# there is no recovery partition, the recovery ramdisk lives in boot_a (boot
+# header v2, page 2048, gzip newc ramdisk). The stock boot_a image is what
+# skyward-pack builds on.
+
+[device]
+codename = "CPDAY5"
+brand = "Coolpad"
+model = "Coolpad X60"
+ab = true
+soc = { hans = "联发科技 Helio P65", hant = "聯發科技 Helio P65", en = "MediaTek Helio P65" }
+os_version_prop = "ro.build.display.id"
+
+[display]
+width = 720
+height = 1560
+density = 320
+diagonal = 6.52
+corner_radius = 0
+
+[modules]
+# The kernel carries its drivers built in (mtk-tpd touch, mtkfb display);
+# this Android 11 device has no vendor_dlkm.
+sources = []
+load = []
+
+[stock]
+version = "coolpad_CPDAY5_V1.0"
+package = "https://github.com/wobenchunzhen/twrp_cpday5/releases/download/cpday5-stock-boot/boot_a_stock.img"
+recovery = "55f308b575b52c38983792e66bcc6061ee77c2ddfa7d9f2010632870d361ddff"
